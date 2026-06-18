@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Output (Videos sind zu groß für GitHub)
+output/
+*.mp4
+*.wav
+*.avi
+*.mov
+
+# Temp files
+*.tmp
+*.temp
+tmp/
+
+# Logs
+*.log
+
+# Pygame
+.pygame/
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
