@@ -35,24 +35,41 @@ class SimulationRunner:
 
         print(f"\nRendering '{self.experiment.name}'")
         print(f"  Resolution: {self.settings['renderer_width']}x{self.settings['renderer_height']}")
-        print(f"  FPS: {self.fps} | Duration: {self.duration}s | Seed: {self.seed}")
-        print(f"  Frames: {self.total_frames}")
+        print(f"  FPS: {self.fps} | Max Duration: {self.duration}s | Seed: {self.seed}")
         print(f"  Output: {output_path}\n")
 
         frames = []
-        for frame_idx in range(self.total_frames):
+        frame_idx = 0
+        match_ended = False
+        
+        # Loop bis Match endet ODER max_duration erreicht
+        while frame_idx < self.total_frames:
             self.experiment.pre_step(self.dt)
             self.experiment.engine.step(self.dt)
             self.experiment.post_step(self.dt)
             
             frame = renderer.render_frame()
             frames.append(frame.tobytes())
-
+            
+            # Check ob Match beendet (für Worlds wie line_battle)
+            if hasattr(self.experiment, 'is_match_finished') and self.experiment.is_match_finished():
+                match_ended = True
+                print(f"\n✓ Match finished at frame {frame_idx + 1} ({(frame_idx + 1) / self.fps:.1f}s)")
+                if hasattr(self.experiment, 'winner') and self.experiment.winner:
+                    print(f"  Winner: Ball {self.experiment.winner.index}")
+                break
+            
             if (frame_idx + 1) % 60 == 0 or frame_idx == 0:
                 pct = (frame_idx + 1) / self.total_frames * 100
                 print(f"  [{pct:5.1f}%] frame {frame_idx + 1}/{self.total_frames}", flush=True)
-
+            
+            frame_idx += 1
+        
+        if not match_ended:
+            print(f"\n⚠️  Max duration reached ({self.duration}s)")
+        
         encoder.encode_video(frames)
         encoder.finalize()
 
-        print(f"\n✓ Done – {self.total_frames} frames → {output_path}")
+        actual_duration = (frame_idx + 1) / self.fps
+        print(f"\n✓ Done – {frame_idx + 1} frames ({actual_duration:.1f}s) → {output_path}")
